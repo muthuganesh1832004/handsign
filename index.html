@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team_p:p — Learn Tamil Sign Language</title>
+  <meta name="description" content="Learn Tamil Sign Language interactively with animated hand signs, quizzes, and gamified lessons. A Duolingo-style platform for Indian Sign Language." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ==================== NOTIFICATION TOAST ==================== -->
+  <div id="notification-toast" class="toast" aria-live="polite"></div>
+
+  <!-- ==================== AUTH VIEW ==================== -->
+  <section id="auth-view" class="view active">
+    <div class="auth-wrapper">
+      <div class="auth-hero">
+        <div class="auth-hero-content">
+          <div class="auth-logo">
+            <span class="logo-icon">🤟</span>
+            <h1 class="logo-text">Team_p:p</h1>
+          </div>
+          <p class="auth-tagline">Learn Tamil Sign Language the fun way</p>
+          <div class="auth-hero-image">
+            <img src="hero.jpg" alt="Hands making sign language gestures with Tamil characters" onerror="this.style.display='none'" />
+          </div>
+          <div class="auth-features">
+            <div class="auth-feature"><span>🎯</span> Interactive lessons</div>
+            <div class="auth-feature"><span>🏆</span> Earn XP & badges</div>
+            <div class="auth-feature"><span>🔊</span> Audio & text modes</div>
+          </div>
+        </div>
+      </div>
+      <div class="auth-form-section">
+        <div class="auth-form-container">
+          <h2 id="auth-title" class="auth-form-title">Welcome Back</h2>
+          <p id="auth-subtitle" class="auth-form-subtitle">Sign in to continue learning</p>
+          <div id="auth-error" class="auth-error" role="alert"></div>
+          <form id="auth-form" autocomplete="off">
+            <div class="form-group">
+              <label for="auth-username">Username</label>
+              <input type="text" id="auth-username" placeholder="Enter your username" required minlength="3" />
+            </div>
+            <div class="form-group">
+              <label for="auth-password">Password</label>
+              <div class="password-wrapper">
+                <input type="password" id="auth-password" placeholder="Enter your password" required minlength="4" />
+                <button type="button" id="toggle-password-btn" class="toggle-password" aria-label="Toggle password visibility">👁️</button>
+              </div>
+            </div>
+            <div id="confirm-password-group" class="form-group" style="display:none;">
+              <label for="auth-confirm-password">Confirm Password</label>
+              <input type="password" id="auth-confirm-password" placeholder="Confirm your password" />
+            </div>
+            <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-full">Sign In</button>
+          </form>
+          <div class="auth-toggle">
+            <span id="auth-toggle-text">Don't have an account?</span>
+            <button type="button" id="toggle-auth-btn" class="btn-link">Sign Up</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== HOME / DASHBOARD VIEW ==================== -->
+  <section id="home-view" class="view">
+    <nav id="main-nav" class="main-nav">
+      <div class="nav-inner">
+        <div class="nav-brand">
+          <span class="logo-icon-sm">🤟</span>
+          <span class="nav-logo-text">Team_p:p</span>
+        </div>
+        <div class="nav-stats">
+          <div class="nav-stat" id="nav-streak" title="Day Streak">
+            <span class="stat-icon">🔥</span>
+            <span class="stat-value" id="nav-streak-val">0</span>
+          </div>
+          <div class="nav-stat" id="nav-xp" title="Total XP">
+            <span class="stat-icon">⭐</span>
+            <span class="stat-value" id="nav-xp-val">0</span>
+          </div>
+        </div>
+        <div class="nav-actions">
+          <button id="nav-profile-btn" class="nav-avatar" title="Profile">
+            <span id="nav-avatar-letter">U</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="home-content">
+      <div class="home-header">
+        <h2 id="greeting-text" class="greeting">Welcome!</h2>
+        <div class="daily-goal">
+          <div class="daily-goal-header">
+            <span class="daily-goal-label">Daily Goal</span>
+            <span id="daily-goal-count" class="daily-goal-count">0 / 3 lessons</span>
+          </div>
+          <div class="progress-bar" id="daily-progress">
+            <div class="progress-fill" id="daily-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="units-container" class="units-container">
+        <!-- Units rendered by JS -->
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== LESSON VIEW ==================== -->
+  <section id="lesson-view" class="view">
+    <header class="lesson-header">
+      <button id="lesson-back-btn" class="btn-back" aria-label="Go back">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="lesson-progress-wrapper">
+        <div class="progress-bar lesson-progress-bar">
+          <div class="progress-fill" id="lesson-progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+      <span id="lesson-counter" class="lesson-counter">1/3</span>
+    </header>
+
+    <div class="lesson-body">
+      <h2 id="lesson-title" class="lesson-title"></h2>
+
+      <!-- Mode Toggle -->
+      <div class="mode-toggle" id="mode-toggle">
+        <button class="mode-btn active" data-mode="animation" id="animation-mode-btn">
+          <span>🎬</span> Animation
+        </button>
+        <button class="mode-btn" data-mode="text" id="text-mode-btn">
+          <span>📖</span> Text
+        </button>
+        <button class="mode-btn" data-mode="talk" id="talk-mode-btn">
+          <span>🔊</span> Talk
+        </button>
+      </div>
+
+      <!-- Sign Display Area -->
+      <div id="sign-container" class="sign-container">
+        <div class="sign-card">
+          <!-- Animation Mode -->
+          <div id="sign-animation-area" class="sign-animation-area">
+            <div class="sign-emoji-wrapper">
+              <span id="sign-emoji-display" class="sign-emoji">🙏</span>
+            </div>
+            <button id="replay-btn" class="btn-replay" title="Replay animation">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            </button>
+          </div>
+
+          <!-- Sign Info -->
+          <div class="sign-info">
+            <h3 id="sign-tamil-text" class="sign-tamil">வணக்கம்</h3>
+            <p id="sign-english-text" class="sign-english">Vanakkam — Hello</p>
+          </div>
+
+          <!-- Text Mode Instructions -->
+          <div id="sign-text-area" class="sign-text-area" style="display:none;">
+            <p id="sign-instructions" class="sign-instructions-text"></p>
+            <div id="sign-steps-list" class="sign-steps-list"></div>
+          </div>
+
+          <!-- Talk Mode -->
+          <div id="sign-talk-area" class="sign-talk-area" style="display:none;">
+            <button id="listen-btn" class="btn btn-listen">
+              <span class="listen-icon">🔊</span>
+              Listen to Pronunciation
+            </button>
+            <p id="sign-talk-text" class="sign-talk-text"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Buttons -->
+      <div class="lesson-nav">
+        <button id="prev-sign-btn" class="btn btn-secondary" disabled>
+          ← Previous
+        </button>
+        <button id="next-sign-btn" class="btn btn-primary">
+          Continue →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== QUIZ VIEW ==================== -->
+  <section id="quiz-view" class="view">
+    <header class="quiz-header">
+      <button id="quiz-back-btn" class="btn-back" aria-label="Go back">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="progress-bar quiz-progress-bar">
+        <div class="progress-fill" id="quiz-progress-fill" style="width: 0%"></div>
+      </div>
+      <div id="quiz-hearts" class="quiz-hearts">
+        <span class="heart">❤️</span>
+        <span class="heart">❤️</span>
+        <span class="heart">❤️</span>
+      </div>
+    </header>
+
+    <div class="quiz-body">
+      <h3 id="quiz-question" class="quiz-question">What sign is this?</h3>
+
+      <div id="quiz-sign-display" class="quiz-sign-display">
+        <span class="quiz-emoji">🙏</span>
+      </div>
+
+      <div id="quiz-options" class="quiz-options">
+        <!-- Options rendered by JS -->
+      </div>
+
+      <div id="quiz-feedback" class="quiz-feedback" style="display:none;">
+        <div class="feedback-inner">
+          <span id="feedback-icon" class="feedback-icon">✅</span>
+          <span id="feedback-text" class="feedback-text">Correct!</span>
+        </div>
+        <button id="quiz-next-btn" class="btn btn-primary btn-full">Continue</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== RESULT VIEW ==================== -->
+  <section id="result-view" class="view">
+    <div class="result-wrapper">
+      <div class="result-celebration">
+        <span class="result-big-emoji">🎉</span>
+      </div>
+      <h2 id="result-message" class="result-message">Lesson Complete!</h2>
+      <div class="result-stats">
+        <div class="result-stat">
+          <span class="result-stat-icon">⭐</span>
+          <span id="result-xp-earned" class="result-stat-value">+15</span>
+          <span class="result-stat-label">XP Earned</span>
+        </div>
+        <div class="result-stat">
+          <span class="result-stat-icon">🎯</span>
+          <span id="result-accuracy" class="result-stat-value">100%</span>
+          <span class="result-stat-label">Accuracy</span>
+        </div>
+        <div class="result-stat">
+          <span class="result-stat-icon">🔥</span>
+          <span id="result-streak" class="result-stat-value">1</span>
+          <span class="result-stat-label">Day Streak</span>
+        </div>
+      </div>
+      <div id="result-achievements" class="result-achievements"></div>
+      <button id="result-continue-btn" class="btn btn-primary btn-full">Continue</button>
+    </div>
+  </section>
+
+  <!-- ==================== PROFILE VIEW ==================== -->
+  <section id="profile-view" class="view">
+    <header class="profile-header-bar">
+      <button id="profile-back-btn" class="btn-back" aria-label="Go back">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      </button>
+      <h2 class="profile-bar-title">Profile</h2>
+      <div></div>
+    </header>
+
+    <div class="profile-content">
+      <div class="profile-card">
+        <div class="profile-avatar-large">
+          <span id="profile-avatar-letter">U</span>
+        </div>
+        <h3 id="profile-username" class="profile-username">User</h3>
+        <p id="profile-member-since" class="profile-joined">Member since August 2026</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-card-icon">🔥</span>
+          <span id="profile-streak" class="stat-card-value">0</span>
+          <span class="stat-card-label">Day Streak</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-icon">⭐</span>
+          <span id="profile-xp" class="stat-card-value">0</span>
+          <span class="stat-card-label">Total XP</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-icon">📚</span>
+          <span id="profile-lessons" class="stat-card-value">0</span>
+          <span class="stat-card-label">Lessons Done</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-icon">🎯</span>
+          <span id="profile-accuracy" class="stat-card-value">0%</span>
+          <span class="stat-card-label">Accuracy</span>
+        </div>
+      </div>
+
+      <div class="achievements-section">
+        <h3 class="section-title">Achievements</h3>
+        <div id="achievements-list" class="achievements-grid">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <button id="logout-btn" class="btn btn-outline btn-full logout-btn">Sign Out</button>
+    </div>
+  </section>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
